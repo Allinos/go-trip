@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, Linking, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -12,6 +13,7 @@ import { t } from '../../i18n';
 import CachedImage from '../../components/CachedImage';
 
 export default function RentalDetail() {
+  const insets = useSafeAreaInsets(); // keeps the bottom bar above Android's navigation bar
   const { id } = useLocalSearchParams();
   const requireLogin = useRequireLogin();
   const { data: v, error, errorStatus, loading, reload } = useFetch(() => rentalAPI.get(id), [id], { cacheKey: `rental:${id}` });
@@ -21,7 +23,7 @@ export default function RentalDetail() {
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.surface }}>
       <Header title={`${v.make} ${v.model}`} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
           {(v.photos.length ? v.photos : [null]).map((p, i) =>
             p ? <CachedImage key={p} uri={p} style={{ width: 400, height: 230 }} /> : <View key={i} style={{ width: 400, height: 160, backgroundColor: COLORS.divider, alignItems: 'center', justifyContent: 'center' }}><MaterialIcons name="directions-car" size={60} color={COLORS.text.tertiary} /></View>
@@ -80,7 +82,7 @@ export default function RentalDetail() {
           </Card>
         </View>
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border, flexDirection: 'row', gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, paddingBottom: SPACING.md + insets.bottom, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border, flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} icon="call" title={t("Call owner")} onPress={() => requireLogin(() => contactPartner('vehicle', v.id), 'to call the owner')} />
         <Button style={{ flex: 1 }} variant="outline" icon="chat" title={t("WhatsApp")} onPress={() => requireLogin(() => contactPartner('vehicle', v.id, 'whatsapp'), 'to message the owner')} />
       </View>

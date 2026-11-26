@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
-import { Switch } from 'react-native-paper';
+import ModernSwitch from '../../components/ModernSwitch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Card, Empty, ErrorView, Header, Loading, Row } from '../../components/ui';
@@ -72,12 +72,12 @@ export default function VehiclesScreen({ navigation }) {
                 <View style={{ borderTopWidth: 1, borderTopColor: colors.divider, marginTop: 12, paddingTop: 8, gap: 4 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Text style={font.body}>{v.isAvailable ? t("Vehicle is ON") : t("Vehicle is OFF")}</Text>
-                    <Switch value={v.isAvailable} onValueChange={(isAvailable) => toggle(v, { isAvailable })} color={colors.primary} />
+                    <ModernSwitch value={v.isAvailable} onValueChange={(isAvailable) => toggle(v, { isAvailable })} accessibilityLabel={t('Vehicle is ON')} />
                   </Row>
                   {v.forRental && (
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text style={font.body}>{v.rentalAvailable ? t("Available for rent") : t("Not available for rent")}</Text>
-                      <Switch value={v.rentalAvailable} onValueChange={(rentalAvailable) => toggle(v, { rentalAvailable })} color={colors.primary} />
+                      <ModernSwitch value={v.rentalAvailable} onValueChange={(rentalAvailable) => toggle(v, { rentalAvailable })} accessibilityLabel={t('Available for rent')} />
                     </Row>
                   )}
                 </View>

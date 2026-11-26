@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -22,6 +23,7 @@ function shareTrip(trip) {
 }
 
 export default function TripScreen() {
+  const insets = useSafeAreaInsets(); // keeps the bottom bar above Android's navigation bar
   const p = useLocalSearchParams();
   const router = useRouter();
   const requireLogin = useRequireLogin();
@@ -76,7 +78,7 @@ export default function TripScreen() {
         title={trip.tripType === 'return' ? t("Return trip") : t("Trip details")}
         right={<MaterialIcons name="share" size={22} color={COLORS.primary} accessibilityLabel={t("Share")} onPress={() => shareTrip(trip)} />}
       />
-      <ScrollView contentContainerStyle={{ padding: SPACING.md, paddingBottom: 140 }}>
+      <ScrollView contentContainerStyle={{ padding: SPACING.md, paddingBottom: 140 + insets.bottom }}>
         <Card style={{ marginBottom: SPACING.md }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Text style={TYPOGRAPHY.h4}>
@@ -196,7 +198,7 @@ export default function TripScreen() {
         )}
       </ScrollView>
       {!closed && !(trip.myBooking && ['pending', 'accepted'].includes(trip.myBooking.status)) && (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, paddingBottom: SPACING.md + insets.bottom, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border }}>
           {goods ? (
             <Button title={t("Request this vehicle · {0}", [rupees(fare)])} icon="send" onPress={request} loading={busy} disabled={drop == null || goodsType.trim().length < 2 || !trip.availableSeats || (loadKg && Number(loadKg) > trip.capacityKg)} />
           ) : (

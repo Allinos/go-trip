@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -17,6 +18,7 @@ import useAuthStore from '../../store/authStore';
 const DOC_LABEL = { driving_license: 'Driving licence', aadhaar: 'Aadhaar', pan: 'PAN', police_verification: 'Police verification' };
 
 export default function DriverProfile() {
+  const insets = useSafeAreaInsets(); // keeps the bottom bar above Android's navigation bar
   const { id } = useLocalSearchParams();
   const requireLogin = useRequireLogin();
   const loggedIn = useAuthStore((s) => s.isAuthenticated);
@@ -26,7 +28,7 @@ export default function DriverProfile() {
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.surface }}>
       <Header title={t("Driver profile")} />
-      <ScrollView contentContainerStyle={{ padding: SPACING.md, paddingBottom: 120 }}>
+      <ScrollView contentContainerStyle={{ padding: SPACING.md, paddingBottom: 120 + insets.bottom }}>
         <Card style={{ alignItems: 'center', marginBottom: SPACING.md }}>
           {d.photoUrl ? <CachedImage uri={d.photoUrl} style={{ width: 96, height: 96, borderRadius: 48 }} /> : <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: COLORS.primaryLight, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: COLORS.primary, fontSize: 36, fontWeight: '700' }}>{(d.name || 'D')[0]}</Text></View>}
           <Row gap={6} style={{ marginTop: 10 }}>
@@ -77,7 +79,7 @@ export default function DriverProfile() {
           )}
         </Card>
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border, flexDirection: 'row', gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: SPACING.md, paddingBottom: SPACING.md + insets.bottom, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: COLORS.border, flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} icon="call" title={t("Call driver")} onPress={() => requireLogin(() => contactPartner('driver_profile', d.id).finally(reload), 'to call the driver')} />
         <Button style={{ flex: 1 }} variant="outline" icon="chat" title={t("WhatsApp")} onPress={() => requireLogin(() => contactPartner('driver_profile', d.id, 'whatsapp').finally(reload), 'to message the driver')} />
       </View>

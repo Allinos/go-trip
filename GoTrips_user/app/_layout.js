@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import useAuthStore from '../store/authStore';
@@ -29,7 +29,7 @@ export default function RootLayout() {
   if (isLoading || !lang) return null;
   // Customers can browse without logging in; login is a modal flow when needed.
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar style="dark" />
       <Stack key={lang} screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />

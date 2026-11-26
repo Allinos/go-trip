@@ -1,6 +1,6 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { PaperProvider } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
 import { paperTheme } from './src/theme';
@@ -16,7 +16,7 @@ export default function App() {
   }, []);
   if (!ready) return null;
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {/* Paper draws Material components; icons passed by name use Ionicons like the rest of the app. */}
       <PaperProvider theme={paperTheme} settings={{ icon: (p) => <Ionicons {...p} /> }}>
         <ToastProvider>

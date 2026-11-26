@@ -8,7 +8,8 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pre
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { Badge as PBadge, Button as PButton, Chip, Dialog, HelperText, IconButton as PIconButton, Portal, RadioButton, SegmentedButtons, Switch, TextInput, TouchableRipple } from 'react-native-paper';
+import { Badge as PBadge, Button as PButton, Chip, Dialog, HelperText, IconButton as PIconButton, Portal, RadioButton, SegmentedButtons, TextInput, TouchableRipple } from 'react-native-paper';
+import ModernSwitch from './ModernSwitch';
 import { colors, font, radius, shadow, space } from '../theme';
 import { STATUS_TEXT, titleCase } from '../utils/format';
 import { t } from '../i18n';
@@ -411,7 +412,7 @@ export function ToggleRow({ title, sub, value, onChange, disabled, icon }) {
           <Text style={font.h3}>{title}</Text>
           {sub ? <Text style={font.small}>{sub}</Text> : null}
         </View>
-        <Switch value={!!value} onValueChange={onChange} disabled={disabled} color={colors.primary} />
+        <ModernSwitch value={!!value} onValueChange={onChange} disabled={disabled} accessibilityLabel={title} />
       </Row>
     </TouchableRipple>
   );

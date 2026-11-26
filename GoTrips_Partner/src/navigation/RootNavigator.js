@@ -60,7 +60,7 @@ function Tabs() {
   return (
     // Android draws edge-to-edge: the tab bar must add the gesture/3-button navigation bar height itself,
     // otherwise a fixed height puts the labels under the system buttons.
-    <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.sub, tabBarLabelStyle: { fontSize: 12, fontWeight: '600' }, tabBarStyle: { height: 64 + insets.bottom, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 8), backgroundColor: colors.card, borderTopColor: colors.border }, tabBarHideOnKeyboard: true }}>
+    <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.sub, tabBarLabelStyle: { fontSize: 12, fontWeight: '600', lineHeight: 16 }, tabBarStyle: { height: 70 + insets.bottom, paddingTop: 6, paddingBottom: insets.bottom + 8, backgroundColor: colors.card, borderTopColor: colors.border }, tabBarHideOnKeyboard: true }}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: t('Home'), tabBarIcon: icon('home') }} />
       {caps.trips && <Tab.Screen name="Trips" component={TripsScreen} options={{ title: t('Trips'), tabBarIcon: icon('map') }} />}
       {caps.trips && <Tab.Screen name="Bookings" component={BookingsScreen} options={{ title: t('Bookings'), tabBarIcon: icon('people') }} />}
