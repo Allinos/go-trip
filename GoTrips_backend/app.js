@@ -54,7 +54,8 @@ app.get('/health', async (_req, res) => {
 
 if (storage.driver === 'local') app.get('/files/*key', storage.serveLocal);
 
-app.use('/api/v1', apiLimiter, routes);
+// Image links in API responses point at the address this caller used (see storage.originRewrite).
+app.use('/api/v1', apiLimiter, storage.originRewrite, routes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

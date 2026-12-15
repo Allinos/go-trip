@@ -32,6 +32,28 @@ if (env.STORAGE_DRIVER === 's3') {
 
 const localRoot = path.resolve(env.LOCAL_UPLOAD_DIR);
 
+/**
+ * Local file links must use the address the caller used to reach the API. A fixed PUBLIC_BASE_URL of
+ * http://localhost:3000 points a phone at itself (images break), and an admin panel or phone on another
+ * network address cannot reach it either. Inside a request, links are written with ORIGIN_TOKEN and
+ * originRewrite() swaps it for the caller's origin as the response is sent. Cached responses keep the
+ * token, so every caller still gets its own origin. Outside a request PUBLIC_BASE_URL is used.
+ */
+const { AsyncLocalStorage } = require('async_hooks');
+const ORIGIN_TOKEN = '__GT_ORIGIN__';
+const requestScope = new AsyncLocalStorage();
+
+function originRewrite(req, res, next) {
+  const origin = `${req.protocol}://${req.get('host')}`;
+  const send = res.send.bind(res);
+  res.send = (body) => {
+    if (typeof body === 'string' && body.includes(ORIGIN_TOKEN)) body = body.split(ORIGIN_TOKEN).join(origin);
+    else if (Buffer.isBuffer(body) && body.includes(ORIGIN_TOKEN)) body = Buffer.from(body.toString('utf8').split(ORIGIN_TOKEN).join(origin));
+    return send(body);
+  };
+  requestScope.run(true, next);
+}
+
 async function processFile(file, { allowPdf }) {
   if (!file?.buffer?.length) throw badRequest('File is empty');
   const isPdf = file.buffer.subarray(0, 5).toString() === '%PDF-';
@@ -78,19 +100,22 @@ const urlCache = new Map();
 async function url(key, ttl = 3600) {
   if (!key) return null;
   const cached = urlCache.get(key);
-  if (cached && cached.exp - Date.now() > 5 * 60_000) return cached.url;
+  if (cached && cached.exp - Date.now() > 5 * 60_000) return withOrigin(cached.url);
   let signed;
   const exp = Date.now() + ttl * 1000;
   if (s3) {
     signed = await presign(s3, new s3cmd.GetObjectCommand({ Bucket: env.AWS_S3_BUCKET, Key: key }), { expiresIn: ttl });
   } else {
     const e = Math.floor(exp / 1000);
-    signed = `${env.PUBLIC_BASE_URL}/files/${key}?e=${e}&s=${hmac(env.FILE_URL_SECRET, `${key}:${e}`).slice(0, 32)}`;
+    signed = `/files/${key}?e=${e}&s=${hmac(env.FILE_URL_SECRET, `${key}:${e}`).slice(0, 32)}`;
   }
   if (urlCache.size > 5000) urlCache.clear();
   urlCache.set(key, { url: signed, exp });
-  return signed;
+  return withOrigin(signed);
 }
+
+/** Local links are stored origin-less; S3 links are already absolute. */
+const withOrigin = (u) => (u.startsWith('/files/') ? `${requestScope.getStore() ? ORIGIN_TOKEN : env.PUBLIC_BASE_URL}${u}` : u);
 
 const urls = (keys = [], ttl) => Promise.all((keys || []).map((k) => url(k, ttl)));
 
@@ -107,4 +132,4 @@ async function serveLocal(req, res) {
   res.sendFile(path.join(localRoot, key), (err) => err && !res.headersSent && res.status(404).end());
 }
 
-module.exports = { save, remove, url, urls, serveLocal, driver: s3 ? 's3' : 'local' };
+module.exports = { save, remove, url, urls, serveLocal, originRewrite, ORIGIN_TOKEN, driver: s3 ? 's3' : 'local' };
